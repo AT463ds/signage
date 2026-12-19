@@ -23,7 +23,7 @@
     --muted:#8D929D;
     --line:#E2DACA;
     --mita:#0079C2;
-    --bg-opacity:.60;      /* 背景写真の濃さ（CONFIGで設定） */
+    --bg-opacity:.18;      /* 背景写真の濃さ（CONFIGで設定） */
     --panel-opacity:.88;   /* パネル（ボタン・カード）の不透明度（CONFIGで設定） */
     --ok:#2F7D52;
     --ok-bg:#E3F1E8;
@@ -221,7 +221,7 @@
     <div class="bar-right">
       <div class="bar-block" id="wxBlock">
         <div class="wx-box">
-          <div class="wx-loc">板橋区</div>
+          <div class="wx-loc">東京</div>
           <div class="wx-slots" id="wxSlots"><span style="font-size:19px;color:#C4CCDC">取得中</span></div>
         </div>
       </div>
@@ -307,7 +307,7 @@ const CONFIG = {
     {name:'JR埼京線',   color:'#00AC9A'}
   ],
   background: {
-    opacity: 0.60,        // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
+    opacity: 0.18,        // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
     panelOpacity: 0.88    // ボタン・カードの不透明度
   },
   // 初期画面の項目。link のあるものだけがタッチで開きます。
@@ -640,9 +640,16 @@ function applyRail(i, a){
     if(!Array.isArray(a) || !a.length){ setRail(i,'ok','平常運転'); return; }
     const info = a[0];
     const ja = k => { const v = info[k]; return v==null ? '' : (typeof v==='object' ? (v.ja||'') : String(v)); };
-    const text = ja('odpt:trainInformationText');
-    const st = ja('odpt:trainInformationStatus');
-    if(!st && /平常|通常/.test(text)){ setRail(i,'ok','平常運転'); return; }
+    // 全角の数字・空白を半角にそろえる（例：「１０分」→「10分」）
+    const norm = v => v.replace(/[０-９]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ');
+    const text = norm(ja('odpt:trainInformationText'));
+    const st = norm(ja('odpt:trainInformationStatus'));
+    // 平常の判定：状態（status）が空で、文章が「平常どおり」や「遅れはありません」の類いなら平常運転
+    // 例）都営：「現在、10分以上の遅れはありません。」 / JR：「平常どおり運転しています。」
+    const NORMAL = /平常|通常|(?:遅れ|遅延|運転見合わせ|見合わせ|運休|影響)(?:等|など)?(?:は|が)?(?:ありません|ございません|出ていません|発生していません|なし)/;
+    // ただし「遅れが出ています」「見合わせています」など実際の乱れを示す言葉があれば平常にしない
+    const TROUBLE = /遅れが(?:出|発生)|遅延が(?:出|発生)|遅れて|見合わせて|運休して|運休となって|ダイヤが乱れ|折り返し運転|直通運転を中止/;
+    if((!st || /^(?:平常|通常)/.test(st)) && NORMAL.test(text) && !TROUBLE.test(text)){ setRail(i,'ok','平常運転'); return; }
     const cls = /運転見合わせ|運休|見合わせ/.test(st+text) ? 'bad' : 'warn';
     const d = {
       status: st || (cls==='bad' ? '運転見合わせ' : '遅延'),
