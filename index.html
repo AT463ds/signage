@@ -23,7 +23,7 @@
     --muted:#8D929D;
     --line:#E2DACA;
     --mita:#0079C2;
-    --bg-opacity:.18;      /* 背景写真の濃さ（CONFIGで設定） */
+    --bg-opacity:.60;      /* 背景写真の濃さ（CONFIGで設定） */
     --panel-opacity:.88;   /* パネル（ボタン・カード）の不透明度（CONFIGで設定） */
     --ok:#2F7D52;
     --ok-bg:#E3F1E8;
@@ -61,11 +61,8 @@
   .wx-t{font-size:20px;font-weight:700;color:var(--ivory);white-space:nowrap;}
   .wx-t small{font-size:15px;font-weight:500;color:#AEB9CE;margin-left:4px;}
   .wx-i{width:44px;height:40px;margin:2px auto 0;padding:0 2px;border-radius:10px;}
-  .wx-i.tone-sun{background:rgba(245,176,78,.13);}
-  .wx-i.tone-rain{background:rgba(63,155,235,.15);}
-  .wx-i.tone-snow{background:rgba(220,238,255,.10);}
-  .wx-i.tone-alert{background:rgba(229,72,77,.18);}
-  .wx-i.tone-cloud{background:rgba(255,255,255,.05);}
+  /* アイコンの下地はタイトルバーと同じ色（下地を付けたいときは tone-sun 等に background を指定） */
+  .wx-i[class*="tone-"]{background:var(--navy);}
   .wx-lv{display:flex;justify-content:center;gap:3px;height:5px;margin:1px 0 3px;}
   .wx-lv i{width:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);}
   .wx-lv.dots i{width:4px;height:4px;border-radius:50%;}
@@ -355,7 +352,7 @@ const CONFIG = {
     toeiTitle: '列車運行情報'
   },
   background: {
-    opacity: 0.18,        // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
+    opacity: 0.60,        // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
     panelOpacity: 0.88    // ボタン・カードの不透明度
   },
   // 初期画面の項目。link のあるものだけがタッチで開きます。
@@ -474,6 +471,8 @@ function go(name){
   stage.classList.toggle('full', page==='transit' || page==='license');
   stage.classList.toggle('home', page==='home');
   current = name;
+  slCat = m ? m[1] : '';                 // 右側のスライドショー：一覧ページではそのフォルダだけ
+  buildSlides(false);
   if(m) loadDocs(m[1]);
 }
 document.addEventListener('click', e=>{
@@ -631,7 +630,7 @@ function wxSvg(pt){
   let g = wxMain(pt.main, pt.level);
   if(pt.sub){
     g = `<g transform="translate(-1 -1) scale(.86)">${g}</g>`
-      + `<circle cx="38.5" cy="38.5" r="9.4" fill="#0D182C" stroke="rgba(217,194,143,.55)" stroke-width="1"/>`
+      + `<circle cx="38.5" cy="38.5" r="9.4" style="fill:var(--navy)" stroke="rgba(217,194,143,.55)" stroke-width="1"/>`
       + `<g transform="translate(38.5 38.5) scale(.95)">${wxSubArt(pt.sub)}</g>`;
   }
   return `<svg viewBox="0 0 48 48" role="img" aria-label="${wxName(pt)}${pt.sub?'（'+(WX_LABEL[pt.sub]||'')+'）':''}">${g}</svg>`;
@@ -1215,6 +1214,7 @@ async function loadDocs(cat){
   const r = await fetchList(cat);
   if(docCat !== cat || current !== 'docs:'+cat) return;     // 待っている間に別の画面へ移った
   docFiles = r.files; docError = r.error;
+  buildSlides(false);                                     // 右側のスライドショーもこのフォルダの最新に
   grid.innerHTML = '';
   if(!docFiles.length){
     grid.innerHTML = `<div class="ev-empty" style="grid-column:1/-1">${emptyMessage(cat, docError)}</div>`;
@@ -1235,31 +1235,39 @@ async function loadDocs(cat){
 
 /* ---- 右半分のスライドショー ---- */
 let slIndex = -1, slTimer = null, slKey = '';
-async function buildSlides(){
+let slCat = '';          // '' ＝トップ（全フォルダ）、それ以外＝そのフォルダだけ
+let slFiles = [];
+// refresh=false のときはサーバーに問い合わせず、手元の一覧で作り直す
+async function buildSlides(refresh){
   if(viewer.classList.contains('open')) return;       // 全画面表示中は一覧を入れ替えない
-  await refreshFiles();
-  const key = files.map(verKey).join('|') + '#' + listError;
+  if(refresh !== false) await refreshFiles();
+  if(slCat && !lists[slCat]) return;                   // まだ読み込んでいない：読み込み後に作り直す
+  const src = slCat ? lists[slCat] : files;
+  const err = slCat ? '' : listError;
+  const key = slCat + ':' + src.map(verKey).join('|') + '#' + err;
   if(key===slKey) return;
   slKey = key;
+  slFiles = src;
+  const files_ = src;
   const frame = document.getElementById('slFrame');
   frame.querySelectorAll('.sl-item,.sl-empty').forEach(n=>n.remove());
   clearInterval(slTimer); slIndex = -1;
-  if(!files.length){
+  if(!files_.length){
     const e = document.createElement('div'); e.className='sl-empty';
-    e.innerHTML = emptyMessage('', listError);
+    e.innerHTML = emptyMessage(slCat, err);
     frame.appendChild(e);
     ['slCat','slTitle','slDate','slDots','slCount'].forEach(id=>{ document.getElementById(id).textContent=''; });
     return;
   }
-  files.forEach(f=>{
+  files_.forEach(f=>{
     const it = document.createElement('div'); it.className='sl-item';
     frame.insertBefore(it, frame.firstChild);
     fillPreview(f, it, CONFIG.slideSize, true);
   });
   // 枚数が多いときは点の代わりに「3 / 20」と表示
-  document.getElementById('slDots').innerHTML = files.length>1 && files.length<=12 ? files.map(()=>'<i></i>').join('') : '';
+  document.getElementById('slDots').innerHTML = files_.length>1 && files_.length<=12 ? files_.map(()=>'<i></i>').join('') : '';
   showSlide(0);
-  if(files.length>1) slTimer = setInterval(()=>showSlide(slIndex+1), CONFIG.slideshow.seconds*1000);
+  if(files_.length>1) slTimer = setInterval(()=>showSlide(slIndex+1), CONFIG.slideshow.seconds*1000);
 }
 function showSlide(n){
   const items = [...document.querySelectorAll('.sl-item')].reverse();   // files と同じ順
@@ -1267,13 +1275,13 @@ function showSlide(n){
   slIndex = (n + items.length) % items.length;
   items.forEach((it,i)=>it.classList.toggle('on', i===slIndex));
   document.querySelectorAll('#slDots i').forEach((d,i)=>d.classList.toggle('on', i===slIndex));
-  const f = files[slIndex];
+  const f = slFiles[slIndex];
   document.getElementById('slCat').textContent = f ? catTitle(f.cat) : '';
   document.getElementById('slTitle').textContent = f ? f.title : '';
   document.getElementById('slCount').textContent = items.length>12 ? `${slIndex+1} / ${items.length}` : '';
   document.getElementById('slDate').textContent = f ? f.dateLabel : '';
 }
-document.getElementById('slFrame').addEventListener('click', ()=>{ if(files.length && slIndex>=0) openViewer(files, slIndex); });
+document.getElementById('slFrame').addEventListener('click', ()=>{ if(slFiles.length && slIndex>=0) openViewer(slFiles, slIndex); });
 
 /* ---- 全画面ビューア ---- */
 const viewer = document.getElementById('viewer');
