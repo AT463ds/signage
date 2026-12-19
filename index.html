@@ -23,7 +23,7 @@
     --muted:#8D929D;
     --line:#E2DACA;
     --mita:#0079C2;
-    --bg-opacity:.60;      /* 背景写真の濃さ（CONFIGで設定） */
+    --bg-opacity:.18;      /* 背景写真の濃さ（CONFIGで設定） */
     --panel-opacity:.88;   /* パネル（ボタン・カード）の不透明度（CONFIGで設定） */
     --ok:#2F7D52;
     --ok-bg:#E3F1E8;
@@ -49,6 +49,8 @@
   .brand{display:flex;align-items:center;gap:22px;min-width:0;}
   .brand-mark{width:64px;height:64px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
   .brand-mark svg{width:34px;height:34px;}
+  button.brand-mark{background:transparent;padding:0;cursor:pointer;font:inherit;}
+  button.brand-mark:active{transform:scale(.94);background:rgba(217,194,143,.18);}
   .brand-name{font-family:var(--serif);font-size:38px;font-weight:600;letter-spacing:.06em;line-height:1.1;white-space:nowrap;}
   .brand-addr{margin-top:6px;font-size:18px;color:#AEB9CE;letter-spacing:.04em;}
   .bar-right{margin-left:auto;display:flex;align-items:center;gap:0;}
@@ -79,12 +81,15 @@
   .rmark{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Arial,'Helvetica Neue',sans-serif;font-weight:700;line-height:1;letter-spacing:0;}
   .rmark.circle{border-radius:50%;background:#fff;color:#1E2430;border:solid currentColor;}
   .rmark.square{border-radius:22%;color:#fff;}
-  #credit{position:absolute;left:0;top:1044px;width:1920px;height:36px;display:flex;align-items:center;justify-content:center;gap:28px;padding:0 40px;
+  /* フッター（2行）：1行目＝出典、2行目＝コピーライト */
+  #footbar{position:absolute;left:0;top:1022px;width:1920px;height:58px;background:rgba(250,248,242,.82);border-top:1px solid var(--line);z-index:5;pointer-events:none;}
+  #credit{position:absolute;left:0;top:1026px;width:1920px;height:30px;display:flex;align-items:center;justify-content:center;gap:28px;padding:0 40px;
     font-size:15px;color:#5A606C;letter-spacing:.02em;white-space:nowrap;overflow:hidden;z-index:6;border:0;background:transparent;font-family:inherit;cursor:pointer;}
   #credit b{font-weight:700;color:#3E4450;}
+  #copyright{position:absolute;left:0;top:1056px;width:1920px;height:20px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5A606C;letter-spacing:.01em;white-space:nowrap;z-index:6;pointer-events:none;}
   #credit .cr-btn{margin-left:8px;padding:3px 14px;border:1.5px solid var(--navy);border-radius:999px;color:var(--navy);font-weight:700;background:rgba(255,253,248,.9);}
   #page-license .subbar{width:1920px;padding:0 56px;}
-  .lc-scroll{position:absolute;left:0;top:112px;width:1920px;bottom:36px;overflow-y:auto;padding:32px 56px 40px;}
+  .lc-scroll{position:absolute;left:0;top:112px;width:1920px;bottom:56px;overflow-y:auto;padding:32px 56px 40px;}
   .lc-cols{columns:2;column-gap:40px;}
   .lc-sec{break-inside:avoid;background:rgba(255,253,248,var(--panel-opacity));border:1.5px solid var(--line);border-radius:18px;padding:20px 26px;margin:0 0 24px;}
   .lc-sec h3{margin:0 0 10px;font-family:var(--serif);font-size:24px;color:var(--navy);}
@@ -115,9 +120,9 @@
   .page.active{display:block;}
 
   /* ===== メニュー（初期画面・コミュニティ） ===== */
-  .menu-grid{position:absolute;left:40px;right:16px;top:40px;bottom:40px;display:grid;
+  .menu-grid{position:absolute;left:40px;right:16px;top:40px;bottom:62px;display:grid;
     grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:20px;}
-  .tile{position:relative;border-radius:22px;padding:24px 26px;display:flex;flex-direction:column;justify-content:flex-end;}
+  .tile{position:relative;border-radius:22px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;}
   .tile-title{font-family:var(--serif);font-size:48px;font-weight:600;letter-spacing:.04em;line-height:1.25;}
   /* 文字のみ（リンクなし） */
   .tile.text-only{background:rgba(255,253,248,var(--panel-opacity));border:1.5px solid var(--line);color:#6B717D;justify-content:center;}
@@ -148,7 +153,7 @@
   .menu-grid.under-sub{top:160px;bottom:48px;}
 
   /* ===== マンションイベント（プレビュー一覧） ===== */
-  .ev-scroll{position:absolute;left:0;top:112px;width:768px;bottom:36px;overflow-y:auto;padding:28px 16px 40px 40px;}
+  .ev-scroll{position:absolute;left:0;top:112px;width:768px;bottom:56px;overflow-y:auto;padding:28px 16px 40px 40px;}
   .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
   .ev-card{background:rgba(255,253,248,var(--panel-opacity));border:1.5px solid var(--line);border-radius:24px;overflow:hidden;cursor:pointer;
     box-shadow:0 14px 30px -20px rgba(11,20,38,.5);transition:transform .16s ease;display:flex;flex-direction:column;}
@@ -170,10 +175,10 @@
   #homeGrid{right:40px;grid-template-columns:360px 1fr 360px;}
   #homeGrid > :nth-child(odd){grid-column:1;}
   #homeGrid > :nth-child(even){grid-column:3;}
-  #stage.home #slides{left:424px;width:1072px;padding:40px 0;}
+  #stage.home #slides{left:424px;width:1072px;padding:40px 0 62px;}
   #page-transit,#page-license{width:1920px;}
   #page-transit .subbar{width:1920px;padding:0 56px;}
-  .tr-scroll{position:absolute;left:0;top:112px;width:1920px;bottom:36px;overflow-y:auto;padding:40px 56px 40px;
+  .tr-scroll{position:absolute;left:0;top:112px;width:1920px;bottom:56px;overflow-y:auto;padding:40px 56px 40px;
     display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-content:start;align-items:start;}
   .tr-foot{grid-column:1/-1;}
   .tr-card{border-radius:20px;padding:22px 26px;border:2px solid var(--line);background:rgba(255,253,248,var(--panel-opacity));color:var(--ink);}
@@ -191,7 +196,7 @@
   .tr-foot p{margin:0 0 6px;}
 
   /* ===== 右半分：スライドショー ===== */
-  #slides{position:absolute;left:768px;top:132px;width:1152px;height:948px;padding:40px 48px 40px 24px;z-index:5;display:flex;flex-direction:column;}
+  #slides{position:absolute;left:768px;top:132px;width:1152px;height:948px;padding:40px 48px 62px 24px;z-index:5;display:flex;flex-direction:column;}
   .sl-frame{position:relative;width:100%;flex:1;min-height:0;border-radius:24px;overflow:hidden;cursor:pointer;
     background:rgba(18,32,58,var(--panel-opacity));box-shadow:0 18px 40px -18px rgba(11,20,38,.55);}
   .sl-frame::before{content:"";position:absolute;inset:12px;border:1.5px solid rgba(217,194,143,.55);border-radius:15px;pointer-events:none;z-index:3;}
@@ -245,7 +250,7 @@
   <!-- 上部バー：天気・三田線・日時 -->
   <header id="topbar">
     <div class="brand">
-      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#B8975A" stroke-width="1.6"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9.5a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></div>
+      <button class="brand-mark" type="button" data-go="home" aria-label="トップページへ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8975A" stroke-width="1.6"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9.5a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></button>
       <div>
         <div class="brand-name">アトラス志村三丁目</div>
         <div class="brand-addr">東京都板橋区相生町15-5</div>
@@ -311,7 +316,9 @@
   <div id="slides"><div class="sl-frame" id="slFrame"><div class="sl-cap"><div class="sl-cat" id="slCat"></div><div class="sl-title" id="slTitle"></div><div class="sl-date" id="slDate"></div><div class="sl-dots" id="slDots"></div><div class="sl-count" id="slCount"></div></div></div></div>
 
   <!-- 出典（クレジット）：全画面表示以外のすべての画面の下端 -->
+  <div id="footbar"></div>
   <button id="credit" data-go="license" type="button"></button>
+  <div id="copyright"></div>
 
   <!-- 全画面ビューア -->
   <div id="viewer">
@@ -349,10 +356,12 @@ const CONFIG = {
   credit: {
     contact: 'アトラス志村三丁目 管理組合',
     // 都営データの【コンテンツ等の名称】（ODPT のデータセットページの名称に合わせて書き換えてください）
-    toeiTitle: '列車運行情報'
+    toeiTitle: '列車運行情報',
+    // 画面右下のコピーライト表記
+    copyright: '© 2026 Digital Signage Committee, Atlas Shimura 3-chome Condominium Association'
   },
   background: {
-    opacity: 0.60,        // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
+    opacity: 0.6,         // 背景写真の濃さ（0=非表示 ～ 1=そのまま）
     panelOpacity: 0.88    // ボタン・カードの不透明度
   },
   // 初期画面の項目。link のあるものだけがタッチで開きます。
@@ -880,6 +889,7 @@ renderLicense();
   const el = document.getElementById('credit');
   CREDIT.short.forEach(([label, text])=>{ const d = document.createElement('span'); const b = document.createElement('b'); b.textContent = label + '　'; d.append(b, document.createTextNode(text)); el.appendChild(d); });
   const btn = document.createElement('span'); btn.className = 'cr-btn'; btn.textContent = '出典・ライセンス ›'; el.appendChild(btn);
+  document.getElementById('copyright').textContent = (CONFIG.credit && CONFIG.credit.copyright) || '';
 })();
 const LINES = CONFIG.lines;
 // 路線マーク：路線記号（例 I、JY）と路線色から描きます
